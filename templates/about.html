@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About - Landslide Guard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+
+  <style>
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    .tech-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      margin: 4px;
+      border-radius: 50px;
+      background: #e0e7ff;
+      color: #4338ca;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .step-card {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      margin-bottom: 1rem;
+    }
+    .step-card h4 { margin-bottom: 0.5rem; color: var(--text-main); }
+    .step-card p { font-size: 0.9rem; color: var(--secondary); margin: 0; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand"><i class="ri-earthquake-fill"></i> Landslide Guard</div>
+    <div class="nav-menu">
+      <a href="/" class="nav-link">Dashboard</a>
+      <a href="/history" class="nav-link">History</a>
+      <a href="/about" class="nav-link active">About</a>
+      <a href="/contact" class="nav-link">Contact</a>
+    </div>
+  </nav>
+
+  <div class="scroll-wrapper">
+
+    <div class="hero-compact">
+      <h1>Protecting Lives with AI</h1>
+      <p>An Advanced Early Warning System for the Himalayas</p>
+    </div>
+
+    <div style="max-width: 1000px; margin: 0 auto; padding-bottom: 3rem;">
+
+      <div class="card" style="height:auto; margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem; color: var(--primary);"><i class="ri-focus-3-line"></i> Our Mission</h2>
+        <p style="line-height: 1.8; color: #475569; font-size: 1.05rem;">
+          Landslides pose a severe threat to life and infrastructure in mountainous regions.
+          <strong>Landslide Guard</strong> is a machine-learning-based solution designed to predict landslide probability in real-time.
+          By analyzing geological data and weather patterns, we aim to provide critical alerts before disaster strikes.
+        </p>
+      </div>
+
+      <div class="card" style="height:auto; margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem;"><i class="ri-database-2-line"></i> Validated Data Sources</h2>
+        <p style="margin-bottom:1rem; color:#64748b;">
+          Our prediction model is not random; it is built upon verified scientific data:
+        </p>
+        <div class="feature-grid">
+          <div style="text-align:center; padding:1.5rem; background:#f1f5f9; border-radius:12px;">
+            <i class="ri-space-ship-line" style="font-size:2rem; color:#2563eb;"></i>
+            <h3 style="font-size:1.1rem; margin:10px 0;">NASA GLC</h3>
+            <p style="font-size:0.85rem; color:#64748b;">Trained on NASA's Global Landslide Catalog historical events.</p>
+          </div>
+          <div style="text-align:center; padding:1.5rem; background:#f1f5f9; border-radius:12px;">
+            <i class="ri-map-2-line" style="font-size:2rem; color:#059669;"></i>
+            <h3 style="font-size:1.1rem; margin:10px 0;">Satellite Imagery</h3>
+            <p style="font-size:0.85rem; color:#64748b;">Uses SRTM & Landsat data for Slope, Elevation, and NDVI parameters.</p>
+          </div>
+          <div style="text-align:center; padding:1.5rem; background:#f1f5f9; border-radius:12px;">
+            <i class="ri-cloud-windy-line" style="font-size:2rem; color:#d97706;"></i>
+            <h3 style="font-size:1.1rem; margin:10px 0;">Real-Time Weather</h3>
+            <p style="font-size:0.85rem; color:#64748b;">Live rainfall data integration via Open-Meteo APIs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+
+        <div class="card" style="height:auto;">
+          <h3 style="margin-bottom: 1rem;">How It Works</h3>
+
+          <div class="step-card">
+            <h4>1. Data Input</h4>
+            <p>User enters location or system auto-fetches Rainfall, Slope, and Soil data.</p>
+          </div>
+          <div class="step-card">
+            <h4>2. AI Processing</h4>
+            <p>The <strong>Random Forest Classifier</strong> analyzes these 5 parameters against historical patterns.</p>
+          </div>
+          <div class="step-card">
+            <h4>3. Risk Prediction</h4>
+            <p>System calculates a probability score (0-100%) and assigns a Risk Level (High/Medium/Low).</p>
+          </div>
+          <div class="step-card">
+            <h4>4. Alert Generation</h4>
+            <p>If risk is <strong>High</strong>, an SMS alert is sent immediately via Twilio.</p>
+          </div>
+        </div>
+
+        <div class="card" style="height:auto;">
+          <h3 style="margin-bottom: 1rem;">Technology Stack</h3>
+          <p style="margin-bottom:1rem; color:#64748b; font-size:0.9rem;">
+            Built using modern web and data science technologies:
+          </p>
+
+          <div style="margin-bottom: 1.5rem;">
+            <small style="text-transform:uppercase; color:#94a3b8; font-weight:700;">Backend & AI</small><br>
+            <span class="tech-badge">Python</span>
+            <span class="tech-badge">Flask</span>
+            <span class="tech-badge">Scikit-Learn</span>
+            <span class="tech-badge">Pandas</span>
+            <span class="tech-badge">Joblib</span>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <small style="text-transform:uppercase; color:#94a3b8; font-weight:700;">Frontend</small><br>
+            <span class="tech-badge">HTML5</span>
+            <span class="tech-badge">CSS3</span>
+            <span class="tech-badge">JavaScript</span>
+            <span class="tech-badge">Chart.js</span>
+          </div>
+
+          <div>
+            <small style="text-transform:uppercase; color:#94a3b8; font-weight:700;">APIs & Services</small><br>
+            <span class="tech-badge">Open-Meteo API</span>
+            <span class="tech-badge">Twilio SMS</span>
+            <span class="tech-badge">OpenStreetMap</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="margin-top: 3rem; text-align: center; color: #94a3b8; font-size: 0.85rem;">
+        Project Developed by [Your Name] &copy; 2025
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

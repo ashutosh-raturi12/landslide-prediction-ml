@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>History - Landslide Guard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand"><i class="ri-earthquake-fill"></i> Landslide Guard</div>
+    <div class="nav-menu">
+      <a href="/" class="nav-link">Dashboard</a>
+      <a href="/history" class="nav-link active">History</a>
+      <a href="/about" class="nav-link">About</a>
+      <a href="/contact" class="nav-link">Contact</a>
+    </div>
+  </nav>
+
+  <div class="scroll-wrapper">
+    <div class="hero-compact">
+      <h1>Prediction Logs</h1>
+      <p>Archive of past landslide assessments and data points.</p>
+    </div>
+
+    <div class="card" style="height: auto; padding: 1.5rem;">
+
+      <div class="history-card-header">
+        <h2><i class="ri-history-line"></i> Recent Activity</h2>
+        <a href="/download_history" class="btn btn-outline btn-sm">
+          <i class="ri-file-excel-2-line"></i> Download CSV
+        </a>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th><i class="ri-time-line"></i> Time (UTC)</th>
+              <th><i class="ri-map-pin-2-line"></i> Location</th>
+              <th><i class="ri-cloud-windy-line"></i> Rain (mm)</th>
+              <th><i class="ri-alert-line"></i> Risk Level</th>
+              <th><i class="ri-percent-line"></i> Prob.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td style="white-space: nowrap; color: var(--text-light);">{{ row.time_utc.split('T')[0] }} <small>{{ row.time_utc.split('T')[1][:5] }}</small></td>
+              <td class="location-cell">{{ row.location }}</td>
+              <td>{{ row.rainfall }}</td>
+              <td>
+                <span class="risk-badge
+                  {% if row.risk == 'High' %}badge-high
+                  {% elif row.risk == 'Medium' %}badge-medium
+                  {% else %}badge-low{% endif %}">
+                  {{ row.risk }}
+                </span>
+              </td>
+              <td style="font-weight: 600;">{{ (row.probability|float * 100)|round|int }}%</td>
+            </tr>
+            {% else %}
+            <tr class="empty-state-row">
+              <td colspan="5">
+                <div class="empty-state-content">
+                  <i class="ri-database-2-line"></i>
+                  <p>No prediction history found yet.</p>
+                  <small>Make some predictions on the dashboard first.</small>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>&copy; 2025 Landslide Prediction System</footer>
+</body>
+</html>
