@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Rain model{% endblock %}
+{% block main %}
+<div class="heading row">
+  <div><div class="eyebrow">Uttarakhand · Historical evaluation</div>
+  <h1>Rain before a landslide</h1>
+  <p class="muted">Explore the seven days before a reported event. Higher ranks mean a wetter pattern.</p></div>
+  <a class="btn" href="/">Check a location →</a>
+</div>
+<div class="research">
+  <section class="panel">
+    <div class="eyebrow">01 · Explore a test case</div>
+    <h2>Rainfall by day</h2>
+    <label for="case">Report date · ERA5 grid centre</label>
+    <select id="case">
+      {% for c in cases %}<option value="{{loop.index0}}">{{ c.day }} · {{ c.lat }}°N, {{ c.lon }}°E · #{{ c.ids[0] }}</option>{% endfor %}
+    </select>
+    <small id="report-info"></small>
+    <form id="experiment">
+      <div class="chart" aria-label="Rain in millimetres over seven days">
+        {% for n in range(7) %}
+        <div class="column">
+          <div class="track"><div id="bar-{{n}}"></div></div>
+          <label for="day-{{n}}" id="label-{{n}}">D−{{7-n}}</label>
+          <input type="number" id="day-{{n}}" step="any" min="0" required value="{{cases[0].rain[n]}}">
+        </div>
+        {% endfor %}
+      </div>
+      <small>Daily rain in mm · Oldest first · Event day excluded</small>
+      <div class="row actions"><button type="submit">Test rain pattern</button><button type="button" id="restore">Restore case</button></div>
+    </form>
+    <div aria-live="polite">
+      <p id="pattern-state" class="muted"></p>
+      <div class="ranks" id="model-output">
+        <div>Previous day<strong id="baseline"></strong><small>Rainfall rank</small></div>
+        <div>7-day model<strong id="model-score"></strong><small>Model rank</small></div>
+        <div>Week total<strong id="total"></strong><small>Rainfall</small></div>
+      </div>
+    </div>
+    <p class="note">Ranks compare these inputs with daily scores from 2008–2014. A rank of 90 means the score exceeded about 90% of the reference distribution. It does not mean a 90% chance of a landslide.</p>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">02 · Held-out test · 2015–2018</div>
+    <h2>How well did it rank reports?</h2>
+    <p>How often did the reported day score higher than a comparison day in the same grid cell, month and year?</p>
+    {% for label, value in [('Previous day only',metrics.rain_only_baselines['1']),('7-day trained model',metrics.test_concordance),('3-day total',metrics.rain_only_baselines['3']),('7-day total',metrics.rain_only_baselines['7'])] %}
+    <div class="comparison">
+      <div class="row"><b>{{label}}</b><b>{{'%.1f'|format(value * 100)}}%</b></div>
+      <div class="bar"><div style="width:{{ value*100 }}%"></div></div>
+    </div>
+    {% endfor %}
+    <small>Ties count as half. Each report date has equal weight. Random ordering averages 50%.</small>
+    <p class="note">The previous day alone scored higher than the trained model in this test. Both are experimental. This comparison measures ranking, not prediction accuracy.</p>
+    <h3>What can go wrong?</h3>
+    <p>At a training threshold of the 90th percentile, the model ranked only {{metrics.cases_above_p90}} of {{metrics.test_cases}} reported cell-days above the threshold. It also flagged {{metrics.comparisons_above_p90}} of {{metrics.comparison_days}} distinct comparison cell-days.</p>
+    <small>Unreported landslides may exist. A low rank cannot rule out a landslide. The test covers {{metrics.test_dates}} dates, with {{metrics.new_cell_cases}} reported cell-days in cells without a training report.</small>
+  </section>
+</div>
+<section class="panel dataset">
+  <div class="eyebrow">03 · Data and methods</div>
+  <h2>{{metrics.reports}} reports across {{metrics.locations}} rainfall cells</h2>
+  <p>We paired NASA Global Landslide Catalog reports with Open-Meteo ERA5 rain at 0.25° resolution. Multiple reports in the same cell on the same date count once. We trained on {{metrics.train_cases}} reported cell-days from 2008–2014 and tested on {{metrics.test_cases}} from 2015–2018.</p>
+  <p>The model learns weights for yesterday, days 2–3 and days 4–7. It uses only earlier rainfall. The NASA susceptibility map stays separate from this model. Current weather comes from a different model feed and has not been validated here.</p>
+  <div class="downloads">
+    <a href="/data/uttarakhand_glc.csv">Landslide reports · CSV ↓</a>
+    <a href="/data/era5_rain.csv.gz">Daily rain · CSV.GZ ↓</a>
+    <a href="/data/rain_model.json">Weights &amp; metrics · JSON ↓</a>
+    <a href="/about">Data sources ↗</a>
+  </div>
+  <small>NASA COOLR / GLC · Modified Copernicus Climate Change Service data (ERA5), via <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="cases">{{cases|tojson}}</script>
+<script src="/static/model.js"></script>
+{% endblock %}

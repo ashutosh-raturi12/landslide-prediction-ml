@@ -4,3 +4,8 @@ __pycache__/
 .env
 history.csv
 model.pkl
+data/sbm-uttarakhand.json
+data/*.tif
+data/rainfall.csv
+data/imd_stations.csv
+data/nasa-2017.sqlite*

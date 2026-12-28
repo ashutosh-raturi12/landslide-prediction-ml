@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block main %}
+<div class="heading row">
+  <div><div class="eyebrow">Uttarakhand · India</div><h1>Landslide risk explorer</h1>
+  <p class="muted">Check a town or a map point. Compare terrain susceptibility with recent rain.</p></div>
+  <a class="stat-link" href="/model"><span class="wave" aria-hidden="true"><svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20V10m6 10V3m6 17v-7m6 7V6m6 14V1"/></svg></span><span><b>{{ report_count }} historical reports</b><small>Explore the rain model ↗</small></span></a>
+</div>
+<div class="layout">
+<section class="panel controls" aria-label="Check a location">
+  <div class="tabs">
+    <button id="town" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V6h10v15M13 11h8v10M1 21h22M7 10h2m-2 4h2m8 1h1"/></svg>Town analysis</button>
+    <button id="point" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>Map point</button>
+  </div>
+  <form id="search">
+    <label for="name">Town name</label>
+    <div class="fields"><input id="name" aria-label="Town name" list="town-options" autocomplete="off" placeholder="e.g. Uttarkashi" value="Uttarkashi" required maxlength="80"><button type="submit">Fetch Data</button></div>
+    <datalist id="town-options">{% for name in towns %}<option value="{{name}}"></option>{% endfor %}</datalist>
+  </form>
+  <form id="coords" hidden>
+    <label for="lat">Latitude &amp; longitude</label>
+    <div class="fields"><input id="lat" aria-label="Latitude" type="number" step="any" min="28.65" max="31.55" required placeholder="Lat"><input id="lon" aria-label="Longitude" type="number" step="any" min="77.45" max="81.2" required placeholder="Lon"><button type="submit">Fetch Data</button></div>
+  </form>
+  <div id="readings" hidden></div>
+  <button type="button" id="check-risk" aria-controls="summary rain-panel">Check Risk</button>
+  <div id="summary" aria-live="polite"></div>
+</section>
+<section class="panel mapbox">
+  <div class="map-toolbar row">
+    <div class="switch"><button id="zones" aria-pressed="true">Susceptibility</button><button id="slope" aria-pressed="false" disabled>Slope</button></div>
+    <div class="map-actions"><button id="reports" aria-pressed="true" title="Show or hide historical reports"><i></i>Reports</button><button id="fit" disabled>Fit selection</button></div>
+  </div>
+  <div id="map" aria-label="Select a location on the map"></div>
+  <div class="maptools"><div id="legend"></div><small id="mapnote"></small></div>
+</section>
+</div>
+<section id="rain-panel" class="panel" hidden aria-live="polite"></section>
+<section id="detail" hidden>
+  <div class="row"><h2>Environmental readings</h2><small id="checked"></small></div>
+  <small id="scope"></small><div id="facts" aria-live="polite"></div>
+</section>
+<div class="notes-grid">
+  <div><span class="tag">01</span><div><h3>Read the area share</h3><p>A town percentage measures the area in each susceptibility class. A pin shows one regional cell, about 1 km across.</p></div></div>
+  <div><span class="tag">02</span><div><h3>Check the date</h3><p>Blue dots mark historical reports from 2008–2018. Rainfall is shown separately. Neither indicates an active landslide.</p></div></div>
+</div>
+{% endblock %}
+{% block credit %}
+<p>NASA Global Landslide Susceptibility · Stanley &amp; Kirschbaum, 2017. NASA COOLR / GLC reports. Modified Copernicus DEM and Sentinel data when available. SoilGrids © ISRIC. Weather by Open-Meteo. Boundaries from SBM via DataMeet, Survey of India via NWDP and BharatViz, or OpenStreetMap contributors.</p>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/coordinate-grid.js"></script>
+<script src="/static/map.js"></script>
+{% endblock %}

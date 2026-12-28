@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103a39">
+<title>{% block title %}Risk map{% endblock %} · Landslide Guard</title>
+{% block head %}{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static',filename='map.css') }}">
+</head>
+<body>
+<header class="site-head">
+<div class="wrap top">
+  <a href="/" class="wordmark"><svg viewBox="0 0 42 38" aria-hidden="true"><path fill="#cbf183" d="M1 32 17 4l5 9-4 7-1-3-9 15zM12 32 27 6l15 26h-8l-7-13-7 13z"/><path fill="#69c8b0" d="m24 32 3-6 4 6z"/></svg>Landslide Guard</a>
+  <nav aria-label="Main menu">
+    {% for url, name in [('/','Risk map'),('/model','Rain model'),('/about','Data sources'),('/history','History'),('/contact','Help')] %}
+    <a href="{{url}}" {% if request.path==url or (url=='/' and request.path=='/analysis') %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+  <a class="advisories" href="https://bhusanket.gsi.gov.in/" target="_blank" rel="noopener">GSI advisories <span aria-hidden="true">↗</span></a>
+</div>
+</header>
+<main class="wrap">
+{% block main %}{% endblock %}
+</main>
+<footer class="wrap">
+  <div class="row"><b>Landslide Guard · Uttarakhand</b><div class="row footlinks"><a href="/model">Model evaluation</a><a href="/about">Sources &amp; limitations</a><a href="/demo">Legacy ML demo</a></div></div>
+  <p>Regional research tool. For local warnings, check <a href="https://bhusanket.gsi.gov.in/" rel="noopener" target="_blank">GSI Bhusanket</a> and local authorities.</p>
+  {% block credit %}{% endblock %}
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

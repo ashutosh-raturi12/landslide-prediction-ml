@@ -1,63 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Contact Us</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-
-  <nav class="navbar">
-    <div class="brand"><i class="ri-earthquake-fill"></i> Landslide Guard</div>
-    <div class="nav-menu">
-      <a href="/" class="nav-link">Dashboard</a>
-      <a href="/history" class="nav-link">History</a>
-      <a href="/about" class="nav-link">About</a>
-      <a href="/contact" class="nav-link active">Contact</a>
-    </div>
-  </nav>
-
-  <div class="scroll-wrapper">
-    <div class="hero-compact">
-      <h1>Contact Information</h1>
-      <p>Get in touch with the development team</p>
-    </div>
-
-    <div class="card" style="max-width:600px; margin:0 auto; height:auto; text-align:center;">
-      <h2 style="justify-content:center;"><i class="ri-customer-service-2-line"></i> Support Channels</h2>
-
-      <div style="margin: 2rem 0; display:flex; flex-direction:column; gap:2rem;">
-
-        <div style="display:flex; align-items:center; gap:1rem; padding:1rem; background:#f8fafc; border-radius:12px;">
-          <div style="font-size:2rem; color:#4f46e5;"><i class="ri-mail-send-line"></i></div>
-          <div style="text-align:left;">
-            <h4 style="color:#1e293b;">Email Address</h4>
-            <p style="color:#64748b;">support@landslideguard.com</p>
-          </div>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:1rem; padding:1rem; background:#f8fafc; border-radius:12px;">
-          <div style="font-size:2rem; color:#4f46e5;"><i class="ri-phone-line"></i></div>
-          <div style="text-align:left;">
-            <h4 style="color:#1e293b;">Helpline Number</h4>
-            <p style="color:#64748b;">+91 98765 43210</p>
-          </div>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:1rem; padding:1rem; background:#f8fafc; border-radius:12px;">
-          <div style="font-size:2rem; color:#4f46e5;"><i class="ri-map-pin-user-line"></i></div>
-          <div style="text-align:left;">
-            <h4 style="color:#1e293b;">Department</h4>
-            <p style="color:#64748b;">Computer Science Dept, THDC-IHET</p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <footer>&copy; 2025 Landslide Prediction System</footer>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block main %}
+<div class="heading"><div class="eyebrow">Using the dashboard</div><h1>How to check a location</h1></div>
+<div class="reference">
+  <section class="panel"><h2>Check a town</h2><p>Choose <b>Town analysis</b> and enter Uttarkashi or another town. Select a name to load its readings automatically. Use <b>Fetch Data</b> for a manual lookup.</p>
+  <p>Click <b>Check Risk</b> for the area share under the button. You can click it while readings load. The rain comparison appears below the map.</p><a href="/">Open risk map →</a></section>
+  <section class="panel"><h2>Check a point</h2><p>Click the map or select <b>Map point</b> and enter both coordinates. A result of 5 / 5 indicates the highest NASA susceptibility class for that cell.</p><p>A pin cannot establish exact site conditions. A station away from your pin is shown with its distance.</p><a href="/about">See data coverage →</a></section>
+  <section class="panel"><h2>Why are readings unavailable?</h2><p>Missing station coverage, clouds or an unavailable service may leave individual readings blank. Try Fetch Data again later. If the boundary is missing, choose another town or a point.</p><p>The bundled map and historical rain cases can work without live weather.</p><a href="/model">Try a historical case →</a></section>
+  <section class="panel"><h2>Where can I check advisories?</h2><p>This research dashboard cannot issue a local warning or certify a route, building or hillside as safe. Check official notices from the Geological Survey of India and your local authorities.</p><a href="https://bhusanket.gsi.gov.in/">Open GSI Bhusanket ↗</a></section>
+</div>
+{% endblock %}

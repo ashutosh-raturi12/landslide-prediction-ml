@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result{% endblock %}
+{% block main %}
+<div class="narrow">
+  <div class="heading"><div class="eyebrow">Classroom exercise only</div><h1>Prediction Result · ML demo</h1>
+  <p class="muted">Synthetic training data. This score is for classroom use only.</p></div>
+  <section class="panel analysis-panel">
+    <h2>{{ location }}</h2>
+    <small>Demo score</small>
+        <div class="gauge-shell" aria-label="Demo score gauge">
+          <svg class="result-gauge" viewBox="0 0 220 220" role="img" aria-labelledby="risk-gauge-title">
+            <title id="risk-gauge-title">{{ risk }} risk gauge</title>
+            <circle class="gauge-track" cx="110" cy="110" r="64"></circle>
+            <circle class="gauge-progress" cx="110" cy="110" r="64"
+              stroke="{{ gauge_color }}"
+              stroke-dasharray="{{ "%.2f"|format(gauge_circumference) }}"
+              stroke-dashoffset="{{ "%.2f"|format(gauge_offset) }}">
+            </circle>
+          </svg>
+          <div class="gauge-center">{{ "%.0f"|format(probability) }}%</div>
+        </div>
+
+
+    <div class="risk-badge">Demo risk level · {{ risk|upper }}</div>
+    <div class="row"><a href="/history">View demo history</a><a class="btn" href="/demo">Run another example</a></div>
+  </section>
+</div>
+{% endblock %}
