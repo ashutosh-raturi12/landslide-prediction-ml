@@ -7,7 +7,7 @@
   <section class="panel">
     <h2>Example inputs</h2>
     <p><a href="/">Town analysis</a> · <a href="/">Map point</a> · <a href="/model">Real historical reports</a></p>
-        <p id="origin" style="margin:14px 0;color:#526b71">Enter all five values to test the classifier. No default inputs are used.</p>
+        <p id="origin" class="muted" style="margin:14px 0">Enter all five values to test the classifier. No default inputs are used.</p>
         <form id="predict-form">
           <div class="input-group">
             <label for="location">Sample label</label>
@@ -36,7 +36,7 @@
           </div>
 
           <div class="input-group">
-            <label for="soil">Soil Type</label>
+            <label for="soil">Demo soil category</label>
             <select id="soil" required>
               <option value="">Select Soil Type...</option>
               <option value="clay">Clay</option>
@@ -45,6 +45,7 @@
               <option value="rocky">Rocky</option>
               <option value="mixed">Mixed</option>
             </select>
+            <small>This classroom model supports five categories. For online soil data and the 12 USDA textures, select a location on the <a href="/">risk map</a> and open Readings.</small>
           </div>
 
           <div style="display:flex; gap:10px; margin-top:1rem;">
@@ -52,7 +53,7 @@
               Run demo
             </button>
           </div>
-          <p role="alert" id="error" style="color:#aa3425;margin-top:12px"></p>
+          <p role="alert" id="error" class="error" style="margin-top:12px"></p>
         </form>
   </section>
 </div>

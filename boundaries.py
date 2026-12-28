@@ -1,4 +1,5 @@
 """Town boundaries only. Never substitute a district, bounding box or buffer."""
+import hashlib
 import json
 import math
 import os
@@ -122,11 +123,7 @@ def from_osm(name):
 
 @lru_cache(maxsize=1)
 def sbm_towns():
-    """Load only regional municipal features. Retain the small subset on disk."""
-    cache = DATA / "sbm-uttarakhand.json"
-    if cache.is_file():
-        return json.loads(cache.read_text(encoding="utf-8"))
-    DATA.mkdir(exist_ok=True)
+    """Download the municipal archive once per process and keep the regional subset."""
     with tempfile.TemporaryDirectory(dir=DATA) as tmp:
         archive = Path(tmp) / "towns.7z"
         with requests.get(SBM, stream=True, timeout=(5, 25)) as response:
@@ -156,24 +153,44 @@ def sbm_towns():
                     feature = json.loads(line)
                     if valid(feature.get("geometry")):
                         towns.append(feature)
-    if towns:
-        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=DATA, delete=False) as f:
-            json.dump(towns, f)
-        os.replace(f.name, cache)
     return towns
 
 
-@lru_cache(maxsize=64)
-def town(name):
+# Municipal polygons are reference geography, separate from weather or model inputs.
+# Pin the published, reviewed release so all layers use the same geometry.
+@lru_cache(maxsize=1)
+def published_boundaries():
+    url = ("https://raw.githubusercontent.com/ashutosh-raturi12/landslide-prediction-ml/"
+           "1a07fb56ca1c349edbebf79dc55cff6841a5df06/data/towns.geojson")
+    response = requests.get(url, timeout=(3, 7))
+    response.raise_for_status()
+    if hashlib.sha256(response.content).hexdigest() != "5a4b5de5ba8cf60638d9976dd6569da12c752bcd8f4d9a2ecbae156c8ab594ce":
+        raise ValueError("Unexpected boundary reference file")
+    return json.loads(response.content)["features"]
+
+
+@lru_cache(maxsize=128)
+def town(name, archive=False):
     name = re.sub(r",\s*uttarakhand(,\s*india)?$", "", name, flags=re.I)
     query = key(name)
     if not query or len(name) > 80 or "," in name:
         raise BoundaryError("Enter a town name in Uttarakhand.")
-    local = DATA / "towns.geojson"
-    if local.exists():
-        result = choose(json.loads(local.read_text(encoding="utf-8-sig"))["features"], query, "Local municipal boundaries")
+    if archive:
+        local = DATA / "towns.geojson"
+        if local.exists():
+            result = choose(json.loads(local.read_text(encoding="utf-8-sig"))["features"], query, "Saved boundary")
+            if result:
+                return result
+        raise BoundaryError("No saved boundary for this town. Try another town or a pin.")
+    # Avoid automated place-name searches when the online reference contains the town.
+    try:
+        result = choose(published_boundaries(), query, "Published municipal boundaries")
         if result:
             return result
+    except BoundaryError:
+        raise
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     failed = []
     for provider in [from_osm, lambda _: choose(sbm_towns(), query, "Swachh Bharat Mission · DataMeet / indian_admin_boundaries")]:
         try:
@@ -187,5 +204,5 @@ def town(name):
     if failed:
         if all(isinstance(error, (requests.ConnectionError, requests.Timeout)) for error in failed):
             raise BoundaryUnavailable("Town boundary unavailable. Could not connect to the boundary services. Check your connection and retry.")
-        raise BoundaryUnavailable("Town boundary unavailable. A data source or the municipal archive could not be read. Retry or check the local boundary file.")
+        raise BoundaryUnavailable("Town boundary unavailable. A data source or the municipal archive could not be read. Retry or select a point on the map.")
     raise BoundaryError("No matching municipal boundary. Check the town spelling. A district or centre point cannot be used.")

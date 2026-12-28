@@ -1,0 +1,30 @@
+{% extends "report_base.html" %}
+{% block content %}
+<div class="row section-title">
+  <div><div class="eyebrow">Environmental readings</div><h2>Soil &amp; terrain</h2></div>
+  <a class="btn" href="/risk?{{query}}{{source}}">Check Risk</a>
+</div>
+<div class="detail-layout">
+  <section class="panel soil-card">
+    <div class="row"><h2>Soil texture</h2><span class="source-pill">0–5 cm · 250 m</span></div>
+    <div id="texture" aria-live="polite">Loading soil fractions…</div>
+    <div id="fact-soil" class="soil-stats"></div>
+    <details class="soil-guide" open>
+      <summary>All 12 USDA soil textures</summary>
+      <div class="soil-tags" aria-label="USDA texture reference">{% for name in textures %}<span>{{name}}</span>{% endfor %}</div>
+      <p>Each classification uses sand, silt and clay from the same sampled location. SoilGrids estimates surface texture. A field sample is needed for site verification.</p>
+      <a href="https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-texture-calculator">USDA texture triangle ↗</a>
+    </details>
+  </section>
+  <div class="fact-pair">
+    <article class="fact" id="fact-terrain">Loading elevation and slope…</article>
+    <article class="fact" id="fact-vegetation">Loading vegetation…</article>
+  </div>
+</div>
+<div class="row section-title"><div><div class="eyebrow">Weather</div><h2>Rainfall &amp; forecast</h2></div><small id="checked"></small></div>
+<div class="reference">
+  <article class="fact" id="fact-stations">Checking station records…</article>
+  <article class="fact" id="fact-weather">Loading weather model…</article>
+</div>
+<p class="note">{{'Ranges cover available samples inside the town. The surrounding slope covers a separate 500 m band.' if info.mode=='town' else 'Readings refer to different grid sizes. Nearby weather stations are shown with their distance from the pin.'}} {{info.source}}.</p>
+{% endblock %}

@@ -7,25 +7,25 @@
 <div class="reference">
   <section class="panel">
     <div class="eyebrow">01 · Area</div><h2>Town boundaries and pins</h2>
-    <p>Town results use a municipal polygon. The app includes 94 boundaries from SBM / DataMeet, Survey of India via NWDP and BharatViz. It also supports <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> lookups.</p>
+    <p>Town results use a municipal polygon. Online lookup checks a published set of 94 boundaries from SBM / DataMeet, Survey of India via NWDP and BharatViz. Saved map data is used only when selected. The app also supports <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> lookups.</p>
     <p>A town result includes the portion of each map cell inside the boundary. A pin reads the regional cell containing the selected coordinates. Each weather provider receives the coordinates it needs to retrieve data.</p>
   </section>
   <section class="panel">
     <div class="eyebrow">02 · Terrain</div><h2>Susceptibility classes</h2>
     <p><a href="https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/Global_Landslide_Susceptibility/ImageServer">NASA Global Landslide Susceptibility</a> (Stanley &amp; Kirschbaum, 2017) is a static model with pixels roughly 1 km across.</p>
-    <p>Classes 1–2 are low, 3 is moderate and 4–5 are high. Area shares include unclassified land and water under Unavailable. The map cannot establish plot safety, event timing or debris paths.</p>
+    <p>Classes 1–2 are low, 3 is moderate and 4–5 are high. Area shares include unclassified land and water under Unclassified. The map cannot establish plot safety, event timing or debris paths.</p>
   </section>
   <section class="panel">
     <div class="eyebrow">03 · Reports</div><h2>Historical landslides and rain</h2>
-    <p>Blue dots show 114 rain-related <a href="https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0">NASA COOLR / GLC reports</a> from 2008–2018. Reported positions can be uncertain by up to 10 km. Many events may be missing.</p>
+    <p>Blue dots show rain-related <a href="https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/COOLR_Reports_Points/FeatureServer/0">NASA COOLR / GLC reports</a> from 2008–2018. Reported positions can be uncertain by up to 10 km. Many events may be missing.</p>
     <p>The <a href="/model">rain model</a> uses ERA5 reanalysis via <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo</a> on a 0.25° grid. It was evaluated on historical days only. The legacy classroom demo uses synthetic data and runs separately.</p>
   </section>
   <section class="panel">
     <div class="eyebrow">04 · Readings</div><h2>Weather and environmental data</h2>
     <ul>
-      <li>IMD or local station records show gauge readings. <a href="https://open-meteo.com/en/docs">Open-Meteo</a> provides modelled rain and showers. A rolling 24-hour window differs from the previous calendar day.</li>
+      <li>The IMD feed supplies 24-hour station readings when available. <a href="https://open-meteo.com/en/docs">Open-Meteo</a> provides modelled rain and showers. A rolling 24-hour window differs from the previous calendar day.</li>
       <li><a href="https://copernicus-dem-30m.s3.amazonaws.com/readme.html">Copernicus DEM</a> supplies heights for slope calculations at about 30 m, or 90 m via sampled fallback.</li>
-      <li>Sentinel-2 provides vegetation imagery. <a href="https://soilgrids.org/">ISRIC SoilGrids</a> estimates surface soil fractions at 250 m.</li>
+      <li>Sentinel-2 provides vegetation imagery. <a href="https://soilgrids.org/">ISRIC SoilGrids</a> estimates surface soil fractions at 250 m. The <a href="https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-texture-calculator">USDA triangle</a> classifies complete samples. These textures do not change the static map.</li>
     </ul>
   </section>
 </div>

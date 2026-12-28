@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560">
+  <defs>
+    <linearGradient id="pine" x2=".8" y2="1">
+      <stop stop-color="#105353"/><stop offset="1" stop-color="#082d31"/>
+    </linearGradient>
+    <path id="contour" d="M-125 -105 C60 -110 130 -112 157 -39 S93 71 197 80 286 -26 391 22 438 139 688 11"/>
+  </defs>
+  <path fill="url(#pine)" d="M0 0h600v560H0z"/>
+  <g fill="none" stroke="#b2f6da" stroke-width="1.15" opacity=".12">
+    <g id="group">
+    <use href="#contour" transform="translate(0 0)"/>
+    <use href="#contour" transform="translate(4 11)"/>
+    <use href="#contour" transform="translate(8 22)"/>
+    <use href="#contour" transform="translate(12 33)"/>
+    <use href="#contour" transform="translate(16 44)"/>
+    <use href="#contour" transform="translate(20 55)"/>
+    <use href="#contour" transform="translate(24 66)"/>
+    <use href="#contour" transform="translate(28 77)"/>
+    <use href="#contour" transform="translate(32 88)"/>
+    <use href="#contour" transform="translate(36 99)"/>
+    <use href="#contour" transform="translate(40 110)"/>
+    <use href="#contour" transform="translate(44 121)"/>
+    <use href="#contour" transform="translate(48 132)"/>
+    <use href="#contour" transform="translate(52 143)"/>
+    <use href="#contour" transform="translate(56 154)"/>
+    <use href="#contour" transform="translate(60 165)"/>
+    <use href="#contour" transform="translate(64 176)"/>
+    <use href="#contour" transform="translate(68 187)"/>
+    </g>
+    <use href="#group" transform="rotate(185 300 280)"/>
+  </g>
+</svg>

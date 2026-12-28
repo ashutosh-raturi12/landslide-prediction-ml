@@ -184,17 +184,17 @@ def samples(points):
     return results
 
 
-def point_class(lat, lon):
+def point_class(lat, lon, reader=None):
     # Read the one NASA pixel containing the pin. Do not change the pin for other services.
     left, top, dx, dy = grid()
     col = math.floor((lon-left)/dx)
     row = math.floor((top-lat)/dy)
     centre = (left+(col+.5)*dx, top-(row+.5)*dy)
-    raw = samples([centre]).get(centre)
+    raw = (reader or samples)([centre]).get(centre)
     return {"class": raw, "level": LABELS.get(raw, "Unavailable")}
 
 
-def coverage(geometry):
+def coverage(geometry, reader=None):
     left, top, dx, dy = grid()
     west, south, east, north = bounds(geometry)
     columns = range(math.floor((west-left)/dx), math.ceil((east-left)/dx))
@@ -208,7 +208,7 @@ def coverage(geometry):
             polygons = list(clipped(geometry, (x,y-dy,x+dx,y)))
             if polygons:
                 pieces[(x+dx/2,y-dy/2)] = polygons
-    data = samples(list(pieces))
+    data = (reader or samples)(list(pieces))
     return summarize(pieces,data)
 
 

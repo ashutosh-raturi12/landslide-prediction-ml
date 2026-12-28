@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set query = args|urlencode %}
+{% set source = '&source=archive' if archive else '' %}
+{% block title %}{{ 'Risk report' if page=='risk' else 'Readings' }}{% if info %} · {{info.name}}{% endif %}{% endblock %}
+{% block main %}
+<div class="report-head">
+  <a href="/?{{query}}{{source}}" class="back">← Back to map</a>
+  <div class="row">
+    <div>
+      <div class="eyebrow">{{ 'Town boundary' if 'town' in args else 'Map point' }} · Uttarakhand</div>
+      <h1>{{info.name if info else 'Location unavailable'}}</h1>
+    </div>
+    {% if info %}
+    <nav class="report-nav" aria-label="Selected location">
+      <a href="/risk?{{query}}{{source}}" {% if page=='risk' %}aria-current="page"{% endif %}>Risk report</a>
+      <a href="/readings?{{query}}{{source}}" {% if page=='readings' %}aria-current="page"{% endif %}>Readings</a>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% if archive %}
+<div class="notice row"><span><b>Saved map</b> · Using the archived {{ 'boundary and ' if 'town' in args }}NASA grid. Environmental readings still require internet access.</span><a href="/{{page}}?{{query}}">Try online ↗</a></div>
+{% endif %}
+{% if message %}
+<section class="panel problem">
+  <div class="eyebrow">No result</div>
+  <h2>{{'Risk' if page=='risk' else 'Readings'}} unavailable</h2>
+  <p>{{message}}</p>
+  <div class="downloads">
+    <a href="/{{page}}?{{query}}">Try online again</a>
+    {% if not archive %}<a href="/{{page}}?{{query}}&amp;source=archive">View saved map data</a>{% endif %}
+    <a href="/">Select another location</a>
+  </div>
+</section>
+{% else %}
+<div id="report" data-mode="{{info.mode}}" data-query="{{query}}{{source}}">
+{% block content %}{% endblock %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if not message %}<script src="/static/readings.js"></script>{% endif %}{% endblock %}

@@ -6,15 +6,18 @@ from urllib.parse import urlparse
 
 import numpy as np
 from affine import Affine
-from boundaries import DATA, bounds, rings
+from boundaries import bounds, rings
+from soil_texture import textures
 import math
 import requests
 
 try:
     import rasterio
     from rasterio.io import MemoryFile
+    from rasterio.errors import RasterioError
     from rasterio.warp import reproject, Resampling
 except ImportError:
+    RasterioError = OSError
     rasterio = None  # Leave non-raster layers usable on minimal installations.
 
 
@@ -167,10 +170,9 @@ def terrain(r):
         for lat in range(math.floor(s),math.ceil(n)):
             for lon in range(math.floor(w),math.ceil(e)):
                 tile = f"Copernicus_DSM_COG_10_N{lat:02d}_00_E{lon:03d}_00_DEM"
-                path = DATA / (tile+".tif")
                 url = f"https://copernicus-dem-30m.s3.amazonaws.com/{tile}/{tile}.tif"
                 try:
-                    with rasterio.open(path if path.exists() else url) as src:
+                    with rasterio.open(url) as src:
                         band = r.read(src, terrain=True)
                         z[np.isfinite(band)] = band[np.isfinite(band)]
                 except rasterio.errors.RasterioError:
@@ -229,26 +231,39 @@ def sentinel(r):
     return None
 
 
+def soil_band(r, prop):
+    """One surface layer, at the point or on the common analysis grid, in g/kg."""
+    w, s, e, n = r.bounds
+    params = {"service":"WCS", "version":"2.0.1", "request":"GetCoverage",
+              "coverageid":prop+"_0-5cm_mean", "format":"image/tiff",
+              "subset":[f"X({w-.004},{e+.004})", f"Y({s-.004},{n+.004})"],
+              "subsettingcrs":"http://www.opengis.net/def/crs/EPSG/0/4326",
+              "outputcrs":"http://www.opengis.net/def/crs/EPSG/0/4326"}
+    response = requests.get(f"https://maps.isric.org/mapserv/{prop}", params=params, timeout=(4,8))
+    response.raise_for_status()
+    if response.content[:2] not in (b"II", b"MM"):
+        raise ValueError("SoilGrids did not return a GeoTIFF")
+    with MemoryFile(response.content) as mem, mem.open() as src:
+        values = r.read(src)
+    values[(values < 0) | (values > 1000)] = np.nan
+    return values
+
+
 def soil_grids(r):
     if rasterio is None:
         return None
-    # WCS texture fractions are modelled in g/kg. A texture is not a field soil type.
-    w,s,e,n = r.bounds
-    result = {}
-    for prop in ["clay","sand","silt"]:
-        params = {"map":f"/map/{prop}.map","service":"WCS","version":"2.0.1",
-                  "request":"GetCoverage","coverageid":prop+"_0-5cm_mean",
-                  "format":"image/tiff","subset":[f"long({w-.004},{e+.004})",f"lat({s-.004},{n+.004})"],
-                  "subsettingcrs":"http://www.opengis.net/def/crs/EPSG/0/4326",
-                  "outputcrs":"http://www.opengis.net/def/crs/EPSG/0/4326"}
-        response = requests.get("https://maps.isric.org/mapserv", params=params, timeout=(4,8))
-        response.raise_for_status()
-        if response.content[:2] not in (b"II",b"MM"):
-            return None
-        with MemoryFile(response.content) as mem, mem.open() as src:
-            values = r.read(src)
-        values[(values<0)|(values>1000)] = np.nan
-        result[prop] = r.stats(values/10)
+    result, fractions = {}, {}
+    for prop in ("clay", "sand", "silt"):
+        try:
+            values = soil_band(r, prop)
+        except (OSError, ValueError, RasterioError):
+            # Still show any other available layers. Never infer a missing fraction.
+            values = np.full(r.sample_size, np.nan, dtype="float32")
+        result[prop] = r.stats(values / 10)
+        fractions[prop] = values
+    mask = np.ones((1,1), dtype=bool) if r.point else r.inside
+    result["texture"] = textures(**fractions, mask=mask)
+    result["source"] = "ISRIC SoilGrids · 250 m · USDA texture from 0–5 cm modelled fractions"
     return result
 
 

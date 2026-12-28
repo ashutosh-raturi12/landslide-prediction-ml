@@ -1,0 +1,70 @@
+{% extends "report_base.html" %}
+{% block content %}
+{% set town = info.mode == 'town' %}
+<section class="panel result-board">
+  <div class="dial-side">
+    <div class="eyebrow">{{ 'Town area' if town else 'Selected point' }} · Risk index</div>
+    <div class="dial" id="risk-gauge" role="img" aria-label="{% if town %}{{gauge.value}} of town area in high or very high susceptibility classes{% else %}{{gauge.label}} susceptibility, {{gauge.value}} out of 5{% endif %}">
+      <svg viewBox="0 0 240 240" aria-hidden="true" fill="none">
+        <circle class="ticks" cx="120" cy="120" r="113" pathLength="120" stroke-dasharray=".26 1.74" stroke-width="5"/>
+        <circle class="rim" cx="120" cy="120" r="80" stroke-width="1"/>
+        <g transform="rotate(-90 120 120)" stroke-width="17">
+          <circle class="rail" cx="120" cy="120" r="95"/>
+          {% if town %}
+            {% for row in gauge.rows if row.width %}
+            <circle class="ring {{row.color}}" cx="120" cy="120" r="95" pathLength="100" stroke-dasharray="{{row.width}} 100" stroke-dashoffset="{{-row.start}}"/>
+            {% endfor %}
+          {% else %}
+            {% for i in range(5) %}
+            <circle class="ring {{gauge.color if i < gauge.score else 'off'}}" cx="120" cy="120" r="95" pathLength="100" stroke-dasharray="19 81" stroke-dashoffset="{{-20*i}}"/>
+            {% endfor %}
+          {% endif %}
+        </g>
+      </svg>
+      <div class="dial-value">
+        {% if town %}
+          <strong class="{{'precise' if gauge.value|length > 5}}">{{gauge.value}}</strong>
+          <span>High &amp; very high</span>
+        {% else %}
+          <strong>{{gauge.value}}<em> / 5</em></strong>
+          <span>{{gauge.label}}</span>
+        {% endif %}
+      </div>
+    </div>
+    <b>{{'Share of town area' if town else 'Susceptibility class'}}</b>
+    <small>{{'Municipal boundary' if town else 'Pixel containing the pin'}} · NASA 2017</small>
+  </div>
+  <div class="interpretation">
+    <div class="row"><span class="section-mark">Risk report</span><span class="source-pill">{{'Saved map' if archive else 'NASA · Online'}}</span></div>
+    <h2>{{'Landslide susceptibility' if town else gauge.label + ' susceptibility'}}</h2>
+    {% if town %}
+      <p>{{gauge.value}} of the town falls in NASA classes 4 or 5. The percentages below describe land area.</p>
+      <div class="breakdown">
+        {% for row in gauge.rows %}
+        <div class="class-row {{row.color}}">
+          <div class="row"><span><i></i>{{row.label}} <small>{{row.detail}}</small></span><b>{{row.text}}</b></div>
+          <div class="meter"><div style="width:{{row.width}}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if gauge.partial %}<p class="notice">Partial coverage. Unclassified areas are included in the total.</p>{% endif %}
+      <small>{{gauge.area}} km² · {{gauge.cells}} intersecting NASA cells · {{info.source}}</small>
+    {% else %}
+      <p>This class describes the regional map cell containing your coordinates. The cell is roughly 1 km across.</p>
+      <div class="class-scale">
+        {% for label in gauge.scale %}
+        <div class="scale-row {{'chosen' if loop.index == gauge.score}} {{'low' if loop.index < 3 else 'moderate' if loop.index == 3 else 'high'}}">
+          <span>{{loop.index}}</span>{{label}}{% if loop.index == gauge.score %}<b>Selected</b>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="report-actions"><a class="btn" href="/readings?{{query}}{{source}}">View soil &amp; readings →</a><a href="/?{{query}}{{source}}">Show on map</a></div>
+  </div>
+</section>
+<div class="explain">
+  <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v2"/></svg>
+  <p><b>How to read this index</b> · The static map describes terrain susceptibility. It cannot tell you today's landslide probability or confirm that a plot is safe. <a href="/about">See methods</a></p>
+</div>
+<section id="rain-panel" class="panel" aria-live="polite"><h2>Recent rainfall</h2><p class="muted">Requesting seven complete days…</p></section>
+{% endblock %}

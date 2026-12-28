@@ -379,17 +379,18 @@ def autofill_local():
     except (BoundaryError, ValueError) as exc:
         return jsonify(success=False, error=str(exc)), 400
     readings = {}
-    for source in ("stations", "terrain", "vegetation"):
+    for source in ("stations", "terrain", "vegetation", "soil"):
         try:
             readings[source] = LAYERS[source](r)
         except Exception:
             app.logger.warning("%s unavailable", source, exc_info=True)
+    soil = ((readings.get("soil") or {}).get("texture") or {}).get("types") or []
     site = next((item for item in readings.get("stations") or [] if item["coincident"]), {})
     dem = readings.get("terrain") or {}
     vegetation = readings.get("vegetation") or {}
     return jsonify(success=True, resolved_name=info["name"], lat=r.lat, lon=r.lon,
                    rainfall=site.get("mm"), elevation=(dem.get("elevation") or {}).get("median"),
-                   slope=(dem.get("slope") or {}).get("median"), soil=None,
+                   slope=(dem.get("slope") or {}).get("median"), soil=soil[0]["name"] if len(soil)==1 else None,
                    ndvi=(vegetation.get("ndvi") or {}).get("median"), sources=readings)
 
 

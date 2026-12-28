@@ -24,14 +24,16 @@ class RainRankingTests(unittest.TestCase):
             self.assertEqual(app.dashboard_port(occupied.getsockname()[1]),0)
 
     def test_reports_and_boundary_picker(self):
-        events = self.client.get("/api/reports").get_json()["events"]
+        events = self.client.get("/api/reports?source=archive").get_json()["events"]
         self.assertEqual(len(events), 114)
         self.assertEqual(len({r['id'] for r in events}), 114)
         self.assertTrue(all(0 <= r['accuracy'] <= 10 for r in events))
         page = self.client.get("/").get_data(as_text=True)
         self.assertIn('<option value="Uttarkashi">', page)
         self.assertIn('114 historical reports', page)
-        self.assertIn('id="rain-panel"', page)
+        self.assertNotIn('id="rain-panel"', page)
+        report = self.client.get("/risk?town=Uttarkashi&source=archive").get_data(as_text=True)
+        self.assertIn('id="rain-panel"', report)
 
     def test_public_data_only(self):
         for name in ("uttarakhand_glc.csv","era5_rain.csv.gz","rain_model.json"):

@@ -14,44 +14,36 @@ Double-click **Start-Dashboard.cmd** in the project directory to start Flask and
 
 For a fresh checkout use Python 3.13 and create a virtual environment with `python -m venv venv` first. [Open the dashboard](http://127.0.0.1:5000/). A working internet connection is needed to retrieve new external layers. The app can start without model.pkl.
 
-## Check Risk
+## Location pages
 
-1. Enter a town name such as Uttarkashi or Dehradun. Choosing a listed town starts loading its readings automatically. You can also select **Fetch Data** to fill in the available rainfall, elevation, slope, vegetation and surface clay readings. The sources and time windows appear under **Environmental readings**.
-2. Select **Check Risk**. You can also use it directly without fetching the readings first. The result appears below the button, even if a separate weather or satellite service fails. Clicking a map point checks that point automatically.
-3. For a town, read the percentage of **town area** in each class. For a point, read the NASA susceptibility class on a scale from 1 to 5. Neither reports the probability of an event today. Below the map, **Recent rainfall** compares the prior calendar day with a seven-day experimental model. The **Reports** toggle shows historical reports on the map.
+1. **Risk map** at `/` lets you enter a town name or click a map point. Selecting a listed town or placing a pin loads the available online readings. **Fetch Data** also starts a lookup.
+2. **Check Risk** opens `/risk` using the town or the selected latitude and longitude. The server recomputes the result and ignores any score in the URL. It works before other readings finish loading. The town gauge shows the high and very high **area share**. The pin gauge shows the regional NASA class from 1 to 5. Neither number is the probability of a landslide today.
+3. **Readings** at `/readings` shows soil texture, elevation, slope, vegetation, rainfall and the weather outlook. Links between pages retain the selection. The **Rain model** page is for evaluating historical cases.
+4. The sun/moon control changes the theme for every page. It follows the device by default and stores the selected theme locally when storage is available.
 
 ## Reading the map
 
-- **Town analysis** looks for the named municipality. It uses one of 94 bundled boundaries if available, otherwise [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Search/) and then [Swachh Bharat Mission municipal boundaries via DataMeet](https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/urban). The SBM fallback downloads an archive on first use and caches the regional subset. Ambiguous or missing boundaries return an error. A district, centre point or arbitrary radius cannot substitute for a town.
+- **Town analysis** looks for the named municipality. It requests the [published boundary release](https://raw.githubusercontent.com/ashutosh-raturi12/landslide-prediction-ml/1a07fb56ca1c349edbebf79dc55cff6841a5df06/data/towns.geojson) containing 94 polygons and verifies the file checksum. For missing towns or an inaccessible release it tries [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Search/) and then [Swachh Bharat Mission municipal boundaries via DataMeet](https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/urban). The SBM fallback downloads an archive on first use and retains the regional subset in memory. Ambiguous or missing boundaries return an error. A district, centre point or arbitrary radius cannot substitute for a town.
 - **Map point** keeps the clicked latitude and longitude. Each source has its own pixel footprint. The regional class comes from the containing NASA cell. Identical nearby values may belong to the same source pixel.
 - **Susceptibility** uses the [NASA Global Landslide Susceptibility ImageServer](https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/Global_Landslide_Susceptibility/ImageServer), a static map at 30 arc seconds (roughly 1 km). Classes 4 and 5 are high, 3 is moderate, and 1 and 2 are low. The app clips cells to the municipal polygon, subtracts holes, and weights by approximate spherical area. Percentages are shares of the town. Water and unknown pixels remain in the denominator as unavailable. These values are not event probabilities. A pixel may include multiple hillsides.
 - **Slope** uses the neighbouring surface heights in [Copernicus GLO-30](https://copernicus-dem-30m.s3.amazonaws.com/readme.html). The separate 500 m context ring is measured from the selected terrain cells. It is not a runout model. When GLO-30 is unavailable, [Open-Meteo GLO-90](https://open-meteo.com/en/docs/elevation-api) provides a coarser fallback. It samples the pin or up to 20 locations inside the town and estimates slope from four neighbouring heights per location. The summary identifies these samples separately from the full terrain grid. No default slope or elevation is used.
-- **Vegetation** uses the first usable scene among up to three recent [Sentinel-2 L2A scenes](https://github.com/Element84/earth-search/blob/main/docs/collections/sentinel-2-l2a.md) within 40 days. Red and near-IR reflectances use STAC calibration and cloud masking. **Soil** shows [SoilGrids](https://docs.isric.org/globaldata/soilgrids/) modelled clay, sand and silt fractions for the top 5 cm. These are not lab measurements or a verified soil category. Point sampling uses the pin. Town summaries sample both sources on the terrain grid, without creating finer native resolution.
+- **Vegetation** uses the first usable scene among up to three recent [Sentinel-2 L2A scenes](https://github.com/Element84/earth-search/blob/main/docs/collections/sentinel-2-l2a.md) within 40 days. Red and near-IR reflectances use STAC calibration and cloud masking. **Soil** shows [SoilGrids](https://docs.isric.org/globaldata/soilgrids/) modelled clay, sand and silt fractions for the top 5 cm. The app applies the [USDA texture triangle](https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-texture-calculator) to each location with all three fractions summing to 1,000 ± 1 g/kg, allowing for rounding. Incomplete samples remain unclassified. Town texture percentages count classified sample locations. Multiple samples may share one source cell. These modelled textures are separate from the risk calculation. Point sampling uses the pin. Town summaries sample both sources on the terrain grid, without creating finer native resolution.
 - **Rainfall** distinguishes recent station totals from [Open-Meteo](https://open-meteo.com/en/docs) model output. A town includes only stations inside it. A point can show up to three stations within 50 km with their distances. Only a coincident gauge supplies a point observation in the summary. Model rain plus showers covers the last 24 complete hours in IST. The town range is over distinct available weather cells sampled inside the town, not an area average. The separate seven-day forecast covers rainfall only. Weather does not modify NASA classes.
 - **Unavailable** means a layer, record or boundary could not be verified. A reported 0 mm is a valid observation. Missing data stays missing. If Leaflet cannot load, the coordinate grid remains clickable.
 
 ## Bundled public data
 
-Town checks and point classes within the map extent can run offline. A street basemap, new environmental readings and further town searches need network access. A local coordinate grid remains usable offline.
+Online lookups are the default. If the map service fails, **View saved map data** explicitly selects the reference geography and NASA grid with `source=archive`. The page is labelled **Saved map**. Weather, vegetation, soil and terrain readings always require an online source. No missing reading becomes a default value.
 
 - `data/towns.geojson` includes 88 Uttarakhand municipal features from [Swachh Bharat Mission via DataMeet](https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/urban) (SBM_ULBs, state code 5). Identical duplicate shapes were removed. The two conflicting Hardwar shapes were excluded.
 - The six other municipal outlines (Uttarkashi, Joshimath, Nandprayag, Gangotri, Haridwar and both parts of Devprayag) are from [BharatViz](https://geo.bharatviz.org/geojsons/admin/villages-nwdp/uttarakhand.geojson). Boundaries by Survey of India via the National Water Data Portal, NWIC, Ministry of Jal Shakti. These simplified boundaries can differ from the current municipal limits. Source codes are stored with each feature.
-- `data/nasa-uttarakhand.npz` is a lossless crop of the NASA Global Landslide Susceptibility class layer (Stanley and Kirschbaum, 2017). The [original export](https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/Global_Landslide_Susceptibility/ImageServer/exportImage?bbox=77.4%2C28.60006000333326%2C81.25%2C31.60006000333326&bboxSR=4326&imageSR=4326&size=462%2C360&format=tiff&pixelType=S8&interpolation=RSP_NearestNeighbor&adjustAspectRatio=false&compression=LZ77&f=image) uses WGS84 and nearest-neighbour sampling at native grid alignment. The archive stores raw classes and the west, north, pixel width and pixel height metadata. Missing pixels fall through to the cache and the online service. Rain does not change this static map.
+- `data/nasa-uttarakhand.npz` is a lossless crop of the NASA Global Landslide Susceptibility class layer (Stanley and Kirschbaum, 2017). The [original export](https://gis.earthdata.nasa.gov/portal/rest/services/Landslides/Global_Landslide_Susceptibility/ImageServer/exportImage?bbox=77.4%2C28.60006000333326%2C81.25%2C31.60006000333326&bboxSR=4326&imageSR=4326&size=462%2C360&format=tiff&pixelType=S8&interpolation=RSP_NearestNeighbor&adjustAspectRatio=false&compression=LZ77&f=image) uses WGS84 and nearest-neighbour sampling at native grid alignment. The archive stores raw classes and the west, north, pixel width and pixel height metadata. The saved map keeps missing pixels unclassified. Rain does not change this static map.
 
-## Optional local sources
+## Online layers
 
-Keep the bundled files in the `data` directory alongside app.py. Use verified data only.
+The app requests the [IMD city station feed](https://mausam.imd.gov.in/imd_latest/contents/api.pdf) with 24-hour totals ending at 08:30 IST. The provider may restrict access. Station metadata is refreshed every 15 minutes. The map overlay requests historical rain-related events from NASA COOLR once per hour. Its count can differ from the training snapshot. The app reads SoilGrids fractions independently using the [ISRIC coverage service](https://docs.isric.org/globaldata/soilgrids/wcs.html). A missing fraction leaves the remaining measurements visible.
 
-| File | Expected data |
-| --- | --- |
-| towns.geojson | WGS84 FeatureCollection of municipal polygons or multipolygons with name, source and optional aliases. Coordinates are longitude then latitude. |
-| rainfall.csv | Headers `station,lat,lon,end_utc,rainfall_24h_mm,source`. The end timestamp must include a UTC offset. Observations older than 24 hours or in the future are discarded. |
-| imd_stations.csv | Headers `id,lat,lon` for verified IMD station IDs to join with current observations. |
-| Copernicus_DSM_COG_10_N30_00_E078_00_DEM.tif | Example GLO-30 COG filename. Put original tiles here to read them locally. |
-
-With neither station file, the app requests the [IMD city station feed](https://mausam.imd.gov.in/imd_latest/contents/api.pdf) with 24-hour totals ending at 08:30 IST. IMD may require IP approval. Local station files override this feed. Set NOMINATIM_USER_AGENT in .env to identify a deployed installation. Public Nominatim lookups are limited to one request per second per process. Use a suitable provider for higher traffic.
-
-The application caches public NASA cell classes in data/nasa-2017.sqlite and regional SBM boundaries in data/sbm-uttarakhand.json. No modelled rain or satellite data is silently reused as a new observation. Restart after changing a boundary. Point coordinates are sent to relevant providers when requesting layers. The local Flask development server can log request URLs.
+The bundled reference files support the town suggestion list, explicitly selected saved maps and reproducible model evaluation. The live layers do not read local station CSV or DEM overrides. Set NOMINATIM_USER_AGENT in .env to identify a deployed installation. Public Nominatim lookups are limited to one request per second per process. Station and remote sensing services receive the relevant coordinates. The local development server can log request URLs.
 
 ## Rain model and real landslide data
 
@@ -75,7 +67,7 @@ The test set is small, reports are incomplete and several locations can be affec
 
 ## Classroom model
 
-`/demo` runs the legacy Random Forest separately. The training inputs in landslide_dataset.csv are synthetic. Run `python train_model.py` only to rebuild this demonstration model. Use trusted model files. The map never calls the classifier. Use the **Legacy ML demo** footer link for manual classroom examples. History and CSV export refer to demo submissions. The old fixed values in dataset.json are not used.
+`/demo` runs the legacy Random Forest separately. The training inputs in landslide_dataset.csv are synthetic. Run `python train_model.py` only to rebuild this demonstration model. Use trusted model files. The map never calls the classifier. Use the **Legacy ML demo** footer link for manual classroom examples. History and CSV export refer to demo submissions.
 
 ## Verification
 
@@ -86,4 +78,5 @@ With Node.js 18 or newer, these optional checks exercise the frontend state usin
 ```powershell
 node tests/dashboard.js .\venv\Scripts\python.exe
 node tests/rain_page.js .\venv\Scripts\python.exe
+node tests/web_reports.js
 ```

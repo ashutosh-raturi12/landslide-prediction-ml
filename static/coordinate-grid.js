@@ -12,6 +12,8 @@ class CoordinateGrid {
     });
     this.resize=new ResizeObserver(()=>this.draw());
     this.resize.observe(container);
+    this.themeObserver=new MutationObserver(()=>this.draw());
+    this.themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     this.clear();
   }
 
@@ -64,11 +66,13 @@ class CoordinateGrid {
     const dy=Math.min((w-65)/((east-west)*cos),(h-90)/(north-south)),dx=dy*cos;
     this.view={x,y,dx,dy};
     const X=v=>w/2+(v-x)*dx, Y=v=>h/2-(v-y)*dy;
-    ctx.fillStyle='#edf4f3';
+    const dark=document.documentElement.dataset.theme==='dark';
+    const outline=dark?'#ceeae4':'#13353b';
+    ctx.fillStyle=dark?'#182e31':'#edf4f3';
     ctx.fillRect(0,0,w,h);
     ctx.font='12px system-ui';
-    ctx.fillStyle='#526b71';
-    ctx.strokeStyle='#d0dfdf';
+    ctx.fillStyle=dark?'#aecdc9':'#526b71';
+    ctx.strokeStyle=dark?'#365153':'#d0dfdf';
     ctx.beginPath();
     for(let i=-2;i<=2;i++){
       const lat=y+i*h/(5*dy),lon=x+i*w/(5*dx);
@@ -89,7 +93,7 @@ class CoordinateGrid {
           ctx.closePath();
         }
         if(color){ctx.fillStyle=color;ctx.fill('evenodd');}
-        else{ctx.strokeStyle='#13353b';ctx.lineWidth=2;ctx.stroke();}
+        else{ctx.strokeStyle=outline;ctx.lineWidth=2;ctx.stroke();}
       }
     }
     if(this.layer==='slope' && this.slope?.image.naturalWidth){
@@ -113,9 +117,9 @@ class CoordinateGrid {
       ctx.arc(w/2,h/2,9,0,Math.PI*2);
       ctx.fillStyle=colors[this.dataset?.level]||'white';
       ctx.fill();
-      ctx.strokeStyle='#13353b';ctx.lineWidth=3;ctx.stroke();
+      ctx.strokeStyle=outline;ctx.lineWidth=3;ctx.stroke();
     }else if(geom) polygon(geom);
-    ctx.fillStyle='#16353b';ctx.font='bold 13px system-ui';
+    ctx.fillStyle=outline;ctx.font='bold 13px system-ui';
     ctx.fillText('Coordinates only  /  Basemap unavailable',10,20);
   }
 }

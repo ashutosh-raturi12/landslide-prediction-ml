@@ -50,7 +50,7 @@ class MapTests(unittest.TestCase):
             for feature in towns:
                 name = feature["properties"]["name"]
                 with self.subTest(town=name):
-                    data = self.client.get("/api/map/zones", query_string={"town":name}).json["data"]
+                    data = self.client.get("/api/map/zones", query_string={"town":name, "source":"archive"}).json["data"]
                     self.assertGreater(data["area_km2"], 0)
                     self.assertFalse(data["incomplete"])
                     self.assertAlmostEqual(sum(data["percent"].values()), 100, delta=0.02)
@@ -59,16 +59,16 @@ class MapTests(unittest.TestCase):
 
     def test_uttarkashi_uses_municipality_and_native_cells(self):
         with patch("requests.sessions.Session.request") as network:
-            english = self.client.get("/api/map/selection?town=Uttarkashi").json["data"]
-            hindi = self.client.get("/api/map/selection",query_string={"town":"उत्तरकाशी"}).json["data"]
+            english = self.client.get("/api/map/selection?town=Uttarkashi&source=archive").json["data"]
+            hindi = self.client.get("/api/map/selection",query_string={"town":"उत्तरकाशी","source":"archive"}).json["data"]
             self.assertEqual(english["geometry"], hindi["geometry"])
             self.assertEqual(english["geometry"]["type"], "Polygon")
             self.assertIn("NWDP", english["source"])
-            response = self.client.get("/api/map/zones?town=Uttarkashi").json["data"]
+            response = self.client.get("/api/map/zones?town=Uttarkashi&source=archive").json["data"]
             self.assertEqual(response["cells"], 6)
             self.assertEqual(response["percent"]["High"], 100)
             self.assertEqual(response["area_km2"], 1.501)
-            point = self.client.get("/api/map/zones?lat=30.735&lon=78.45").json["data"]
+            point = self.client.get("/api/map/zones?lat=30.735&lon=78.45&source=archive").json["data"]
             self.assertEqual(point, {"level":"High","class":5})
             network.assert_not_called()
 
@@ -122,7 +122,7 @@ class MapTests(unittest.TestCase):
     def test_network_outage_does_not_become_an_unknown_town(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder, \
              patch.object(boundaries,"DATA",Path(folder)), \
-             patch("boundaries.from_osm",side_effect=requests.ConnectionError()), \
+             patch("boundaries.published_boundaries",side_effect=requests.ConnectionError()), patch("boundaries.from_osm",side_effect=requests.ConnectionError()), \
              patch("boundaries.sbm_towns",side_effect=requests.Timeout()):
             response = self.client.get("/api/map/selection?town=Test")
             self.assertEqual(response.status_code,503)
@@ -133,10 +133,10 @@ class MapTests(unittest.TestCase):
         feature = {"type":"Feature","geometry":TOWN,"properties":{"name":"Test","source":"Fixture"}}
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder, patch.object(boundaries,"DATA",Path(folder)), \
              patch("zones.grid",return_value=(78,31,.01,.01)), \
-             patch("zones.samples",side_effect=lambda ps:{p:3 for p in ps}), \
+             patch("zones.regional_classes",side_effect=lambda ps:{p:3 for p in ps}), \
              patch("app.model.predict_proba") as model:
             (Path(folder)/"towns.geojson").write_text(json.dumps({"features":[feature]}))
-            r = self.client.get("/api/map/zones?town=Test").get_json()["data"]
+            r = self.client.get("/api/map/zones?town=Test&source=archive").get_json()["data"]
             self.assertEqual(r["percent"]["Moderate"],100)
             self.assertEqual(r["cells"],4)
             self.assertFalse(r["high_detected"])
@@ -296,7 +296,7 @@ class MapTests(unittest.TestCase):
         row = {"Date":day.isoformat(),"Latitude":"30.71","Longitude":"78.43",
                "Station_Name":"Fixture","Past_24_hrs_Rainfall":"11.7"}
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder, \
-             patch.object(rain,"DATA",Path(folder)),patch("rain.requests.get") as http:
+             patch("rain.requests.get") as http:
             http.return_value.json.return_value = [row,dict(row,Longitude="78.01"),dict(row,Latitude="")]
             result=rain.stations(layers.Region(TOWN))
             self.assertEqual(len(result),1)
@@ -316,7 +316,7 @@ class MapTests(unittest.TestCase):
     def test_unavailable_sources_no_defaults(self):
         def fail(r):
             raise requests.Timeout()
-        with patch.dict(town_map.LAYERS,{"stations":lambda r:[],"vegetation":lambda r:None,"terrain":fail}), \
+        with patch.dict(town_map.LAYERS,{"stations":lambda r:[],"vegetation":lambda r:None,"terrain":fail,"soil":fail}), \
              patch.object(app.app.logger,"warning"):
             data=self.client.get("/autofill_local?lat=30.7&lon=78.44").json
             for k in ("ndvi","soil","slope","rainfall","elevation"):

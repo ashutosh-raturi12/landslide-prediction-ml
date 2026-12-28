@@ -1,12 +1,10 @@
 """24 h station observations and separate gridded weather model samples."""
-import csv
 import math
 from functools import lru_cache
 from datetime import datetime, timedelta
 
 import requests
 import numpy as np
-from boundaries import DATA
 from layers import inside_town, IST, UTC
 from rain_model import prior_days, signal, valid_total
 
@@ -39,44 +37,8 @@ def imd_daily(period):
 
 
 def gauges():
-    local = DATA / "rainfall.csv"
-    if local.exists():
-        with local.open(encoding="utf-8-sig") as f:
-            yield from csv.DictReader(f)
-    # IMD may require IP whitelisting. Accept only a verified station ID -> coordinates join.
-    index = DATA / "imd_stations.csv"
-    if not index.exists():
-        if not local.exists():
-            yield from imd_daily(int(datetime.now(UTC).timestamp()//900))
-        return
-    with index.open(encoding="utf-8-sig") as f:
-        coords = {row["id"].strip(): row for row in csv.DictReader(f)}
-    try:
-        resp = requests.get("https://mausam.imd.gov.in/api/current_wx_api.php",timeout=(5,10))
-        resp.raise_for_status()
-        payload = resp.json()
-        if not isinstance(payload,list):
-            return
-    except (requests.RequestException, ValueError):
-        return
-    for row in payload:
-        try:
-            site = coords[str(row["Station Id"]).strip()]
-            hour = str(row["Time"]).strip()
-            if hour.isdigit():
-                if len(hour) <= 2:
-                    hour = hour.zfill(2)+":00"
-                else:
-                    hour = hour.zfill(4)
-                    hour = hour[:2]+":"+hour[2:]
-            stamp = datetime.fromisoformat(row["Date of Observation"].strip()+"T"+hour)
-            if stamp.tzinfo:
-                continue
-            yield {"station":row["Station"], "lat":site["lat"],"lon":site["lon"],
-                   "rainfall_24h_mm":row["Last 24 hrs Rainfall"],"source":"IMD",
-                   "end_utc":stamp.replace(tzinfo=UTC).isoformat()}
-        except (KeyError, TypeError, ValueError, AttributeError):
-            continue
+    """Use only the online IMD catalogue, with no CSV overrides."""
+    yield from imd_daily(int(datetime.now(UTC).timestamp()//900))
 
 
 def stations(r):
